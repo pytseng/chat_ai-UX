@@ -208,7 +208,7 @@ export function ChatInput({
           <button
             type="button"
             className="send-btn"
-            onClick={onSend}
+            onClick={() => onSend()}
             disabled={!canSend}
             aria-label="Send message"
           >
