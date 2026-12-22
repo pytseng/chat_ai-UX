@@ -72,7 +72,7 @@ Jackets, fleeces, shirts, base/mid layers → Top layer. Pants, leggings, shorts
 /** Plain chat — no subject guardrails, no tools. Set RECORDING_MODE=true in .env.local */
 const RECORDING_SYSTEM_PROMPT = `You are a helpful assistant. Answer naturally and conversationally.`;
 
-export const CHAT_MODEL = "claude-sonnet-4-5-20250929";
+export const CHAT_MODEL = "claude-opus-5-6";
 
 export function isRecordingMode(): boolean {
   return process.env.RECORDING_MODE === "true";
