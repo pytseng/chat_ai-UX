@@ -13,7 +13,10 @@ import {
   persistUserPreferences,
   type UserPreferences,
 } from "./lib/userPreferences";
+import { CHAT_MODEL, formatChatModelLabel } from "../lib/chatModel";
 import "./App.css";
+
+const CHAT_MODEL_LABEL = formatChatModelLabel(CHAT_MODEL);
 
 function createId() {
   return crypto.randomUUID();
@@ -256,14 +259,19 @@ export default function App() {
             >
               <MenuIcon />
             </button>
-            <button
-              type="button"
-              className="header__title"
-              onClick={handleNewChat}
-              aria-label="Go to home, start new chat"
-            >
-              SecretStash
-            </button>
+            <div className="header__brand">
+              <button
+                type="button"
+                className="header__title"
+                onClick={handleNewChat}
+                aria-label="Go to home, start new chat"
+              >
+                SecretStash
+              </button>
+              <p className="header__model" title={CHAT_MODEL}>
+                {CHAT_MODEL_LABEL}
+              </p>
+            </div>
           </div>
           <button
             type="button"

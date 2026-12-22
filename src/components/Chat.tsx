@@ -8,6 +8,7 @@ import { SuggestionItems } from "./SuggestionItems";
 import { PreferencePrompt } from "./PreferencePrompt";
 import { WeatherWidget } from "./WeatherWidget";
 import type { UserPreferences } from "../lib/userPreferences";
+import { CHAT_MODEL, formatChatModelLabel } from "../../lib/chatModel";
 import {
   ArrowUpIcon,
   CodeIcon,
@@ -15,6 +16,8 @@ import {
   MicIcon,
   StopIcon,
 } from "./Icons";
+
+const CHAT_MODEL_LABEL = formatChatModelLabel(CHAT_MODEL);
 
 /** Current / immediate timing. */
 const SUGGESTIONS_NOW = [
@@ -173,6 +176,7 @@ export function ChatInput({
           )}
         </div>
       </div>
+      <p className="chat-box__model">{CHAT_MODEL_LABEL}</p>
     </div>
   );
 }
