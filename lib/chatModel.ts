@@ -29,6 +29,5 @@ export function formatChatModelLabel(modelId: string = CHAT_MODEL): string {
 
 /** Short chat reply when asked which model SecretStash uses. */
 export function appInfoReply(modelId: string = CHAT_MODEL): string {
-  const label = formatChatModelLabel(modelId);
-  return `SecretStash uses ${label} (\`${modelId}\`).`;
+  return formatChatModelLabel(modelId);
 }
