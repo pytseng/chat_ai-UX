@@ -79,23 +79,6 @@
   min-width: 0;
 }
 
-.header__brand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  gap: 1px;
-}
-
-.header__model {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  color: var(--text-muted);
-}
-
 .header__menu-btn {
   flex-shrink: 0;
   width: 36px;
@@ -195,7 +178,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px 19px 136px 18px;
+  padding: 12px 19px 120px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2116,15 +2099,6 @@
 
 .input-area > * {
   pointer-events: auto;
-}
-
-.chat-box__model {
-  margin: 6px 0 0;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
 }
 
 .chat-box {

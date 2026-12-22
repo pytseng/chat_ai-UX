@@ -13,10 +13,8 @@ import {
   persistUserPreferences,
   type UserPreferences,
 } from "./lib/userPreferences";
-import { CHAT_MODEL, formatChatModelLabel } from "../lib/chatModel";
+import { needsGearRecommendations } from "../lib/guardrails";
 import "./App.css";
-
-const CHAT_MODEL_LABEL = formatChatModelLabel(CHAT_MODEL);
 
 function createId() {
   return crypto.randomUUID();
@@ -57,7 +55,7 @@ export default function App() {
     async (
       conversation: Message[],
       assistantId: string,
-      prefs: UserPreferences
+      prefs: UserPreferences | null
     ) => {
       setError(null);
       setReasoningSteps([]);
@@ -107,7 +105,9 @@ export default function App() {
             },
           },
           controller.signal,
-          { preferenceNote: formatPreferencesForPrompt(prefs) }
+          prefs
+            ? { preferenceNote: formatPreferencesForPrompt(prefs) }
+            : undefined
         );
       } catch (err) {
         if (isAbortError(err)) {
@@ -148,7 +148,7 @@ export default function App() {
       setInput("");
       setError(null);
 
-      if (!preferences) {
+      if (!preferences && needsGearRecommendations(text)) {
         setMessages([...messages, userMessage]);
         setAwaitingPreferences(true);
         return;
@@ -259,19 +259,14 @@ export default function App() {
             >
               <MenuIcon />
             </button>
-            <div className="header__brand">
-              <button
-                type="button"
-                className="header__title"
-                onClick={handleNewChat}
-                aria-label="Go to home, start new chat"
-              >
-                SecretStash
-              </button>
-              <p className="header__model" title={CHAT_MODEL}>
-                {CHAT_MODEL_LABEL}
-              </p>
-            </div>
+            <button
+              type="button"
+              className="header__title"
+              onClick={handleNewChat}
+              aria-label="Go to home, start new chat"
+            >
+              SecretStash
+            </button>
           </div>
           <button
             type="button"

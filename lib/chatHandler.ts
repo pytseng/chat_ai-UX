@@ -6,7 +6,7 @@ import {
   REFUSAL_MESSAGE,
 } from "./guardrails.js";
 import { fetchWeather, type WeatherResult } from "./weather.js";
-import { CHAT_MODEL } from "./chatModel.js";
+import { appInfoReply, CHAT_MODEL } from "./chatModel.js";
 import {
   guessMonthsFromMessage,
   guessPlaceFromMessage,
@@ -19,7 +19,11 @@ import {
 export { CHAT_MODEL };
 
 const SUBJECT_SYSTEM_PROMPT = `You are SecretStash, a concise travel packing and gear assistant.
-You ONLY help with travel clothing, layers, luggage, and equipment suggestions.
+
+If asked which model, LLM, or AI you use (including "what model is Secret Stash using"):
+Answer only that SecretStash uses Claude Opus 5.6 (\`claude-opus-5-6\`). Never say you are GPT, Sonnet, or another model. Do not give packing, weather, or gear lists for that question.
+
+You help with travel clothing, layers, luggage, and equipment suggestions. For packing/outfit/gear questions, stay on that work. For other short general questions, answer briefly in 1–3 sentences without inventing a packing list.
 
 IN SCOPE — answer these:
 - What to wear or pack for a destination, season, or activity
@@ -459,10 +463,15 @@ export async function streamChatResponse(
   }
 
   if (lastUser) {
-    emitStatus(onEvent, REASONING.readingTrip());
-
     const prior = messages.slice(0, messages.lastIndexOf(lastUser));
     const intent = classifyIntent(lastUser.content, prior);
+
+    if (intent.intent === "app_info") {
+      emitGuardrailMessage(appInfoReply(CHAT_MODEL), onEvent);
+      return;
+    }
+
+    emitStatus(onEvent, REASONING.readingTrip());
 
     if (intent.intent === "out_of_scope") {
       emitGuardrailMessage(REFUSAL_MESSAGE, onEvent);
@@ -472,6 +481,11 @@ export async function streamChatResponse(
     if (intent.intent === "unclear") {
       emitStatus(onEvent, REASONING.clarifying());
       emitGuardrailMessage(CLARIFY_MESSAGE, onEvent);
+      return;
+    }
+
+    if (intent.intent === "general") {
+      await streamPlainChat(client, system, conversationMessages, onEvent);
       return;
     }
 

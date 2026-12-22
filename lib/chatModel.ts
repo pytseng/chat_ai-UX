@@ -26,3 +26,9 @@ export function formatChatModelLabel(modelId: string = CHAT_MODEL): string {
   const body = version ? `${family} ${version}` : family;
   return /^claude\b/i.test(body) ? body : `Claude ${body}`;
 }
+
+/** Short chat reply when asked which model SecretStash uses. */
+export function appInfoReply(modelId: string = CHAT_MODEL): string {
+  const label = formatChatModelLabel(modelId);
+  return `SecretStash uses ${label} (\`${modelId}\`).`;
+}
