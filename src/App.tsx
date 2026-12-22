@@ -14,6 +14,7 @@ import {
   persistUserPreferences,
   type UserPreferences,
 } from "./lib/userPreferences";
+import { needsGearRecommendations } from "../lib/guardrails";
 import "./App.css";
 
 function createId() {
@@ -56,7 +57,7 @@ export default function App() {
     async (
       conversation: Message[],
       assistantId: string,
-      prefs: UserPreferences
+      prefs: UserPreferences | null
     ) => {
       setError(null);
       setReasoningSteps([]);
@@ -106,7 +107,9 @@ export default function App() {
             },
           },
           controller.signal,
-          { preferenceNote: formatPreferencesForPrompt(prefs) }
+          prefs
+            ? { preferenceNote: formatPreferencesForPrompt(prefs) }
+            : undefined
         );
       } catch (err) {
         if (isAbortError(err)) {
@@ -147,7 +150,7 @@ export default function App() {
       setInput("");
       setError(null);
 
-      if (!preferences) {
+      if (!preferences && needsGearRecommendations(text)) {
         setMessages([...messages, userMessage]);
         setAwaitingPreferences(true);
         return;

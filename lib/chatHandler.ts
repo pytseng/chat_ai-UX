@@ -6,6 +6,7 @@ import {
   REFUSAL_MESSAGE,
 } from "./guardrails.js";
 import { fetchWeather, type WeatherResult } from "./weather.js";
+import { appInfoReply, CHAT_MODEL, formatChatModelLabel } from "./chatModel.js";
 import {
   guessMonthsFromMessage,
   guessPlaceFromMessage,
@@ -15,8 +16,14 @@ import {
   type ReasoningStatus,
 } from "./reasoning.js";
 
+export { CHAT_MODEL };
+
 const SUBJECT_SYSTEM_PROMPT = `You are SecretStash, a concise travel packing and gear assistant.
-You ONLY help with travel clothing, layers, luggage, and equipment suggestions.
+
+If asked which model, LLM, or AI you use (including "what model is Secret Stash using"):
+Answer only: ${formatChatModelLabel(CHAT_MODEL)}. No backticks, no model id, no extra sentence. Never say you are any other model. Do not give packing, weather, or gear lists for that question.
+
+You help with travel clothing, layers, luggage, and equipment suggestions. For packing/outfit/gear questions, stay on that work. For other short general questions, answer briefly in 1–3 sentences without inventing a packing list.
 
 IN SCOPE — answer these:
 - What to wear or pack for a destination, season, or activity
@@ -81,8 +88,6 @@ Suggest only SPECIALISED kit where the choice actually matters — technical fab
 
 /** Plain chat — no subject guardrails, no tools. Set RECORDING_MODE=true in .env.local */
 const RECORDING_SYSTEM_PROMPT = `You are a helpful assistant. Answer naturally and conversationally.`;
-
-export const CHAT_MODEL = "claude-sonnet-4-5-20250929";
 
 export function isRecordingMode(): boolean {
   return process.env.RECORDING_MODE === "true";
@@ -468,10 +473,15 @@ export async function streamChatResponse(
   }
 
   if (lastUser) {
-    emitStatus(onEvent, REASONING.readingTrip());
-
     const prior = messages.slice(0, messages.lastIndexOf(lastUser));
     const intent = classifyIntent(lastUser.content, prior);
+
+    if (intent.intent === "app_info") {
+      emitGuardrailMessage(appInfoReply(CHAT_MODEL), onEvent);
+      return;
+    }
+
+    emitStatus(onEvent, REASONING.readingTrip());
 
     if (intent.intent === "out_of_scope") {
       emitGuardrailMessage(REFUSAL_MESSAGE, onEvent);
@@ -481,6 +491,11 @@ export async function streamChatResponse(
     if (intent.intent === "unclear") {
       emitStatus(onEvent, REASONING.clarifying());
       emitGuardrailMessage(CLARIFY_MESSAGE, onEvent);
+      return;
+    }
+
+    if (intent.intent === "general") {
+      await streamPlainChat(client, system, conversationMessages, onEvent);
       return;
     }
 
